@@ -1,29 +1,13 @@
 <!DOCTYPE html>
 <html>
-<head>
-    <title>Students</title>
-</head>
+<head><title>Students</title></head>
 <body>
     <h1>Students</h1>
-
-    @if(session('success'))
-        <p style="color: green; border: 1px solid green; padding: 10px;">
-            {{ session('success') }}
-        </p>
-    @endif
-
-    <a href="/student/create">+ Create Student</a>
-    <br><br>
-
-    <table border="1" cellpadding="10">
+    @if(session('success')) <p style="color: green;">{{ session('success') }}</p> @endif
+    <a href="{{ route('students.create') }}">+ Create Student</a>
+    <table border="1" cellpadding="10" style="margin-top: 15px;">
         <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
         </thead>
         <tbody>
             @forelse($students as $student)
@@ -33,19 +17,16 @@
                     <td>{{ $student->email }}</td>
                     <td>{{ $student->phone }}</td>
                     <td>
-                        <a href="/students/{{ $student->id }}">View</a> |
-                        <a href="/students/{{ $student->id }}/edit">Edit</a> |
-                        <form action="/students/{{ $student->id }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" onclick="return confirm('Delete this student?')">Delete</button>
+                        <a href="{{ route('students.show', $student) }}">View</a> |
+                        <a href="{{ route('students.edit', $student) }}">Edit</a> |
+                        <form action="{{ route('students.destroy', $student) }}" method="POST" style="display:inline">
+                            @csrf @method('DELETE')
+                            <button type="submit" onclick="return confirm('Delete?')">Delete</button>
                         </form>
                     </td>
                 </tr>
             @empty
-                <tr>
-                    <td colspan="5">No students found.</td>
-                </tr>
+                <tr><td colspan="5">No students found.</td></tr>
             @endforelse
         </tbody>
     </table>
