@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Student;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -17,19 +17,22 @@ class UpdateStudentRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
+        $student = $this->route('student');
+
         return [
-            'name'          => 'required|string|max:255',
-            'email'         => [
-                'required', 'email', 'max:255',
-                Rule::unique('students', 'email')->ignore($this->route('student')),
+            'name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('students', 'email')
+                    ->ignore($student->id),
             ],
-            'phone'         => 'required|string|max:20',
-            'address'       => 'nullable|string|max:500',
+            'phone' => 'required|string|max:20',
+            'address' => 'nullable|string|max:500',
             'date_of_birth' => 'nullable|date',
         ];
     }

@@ -1,0 +1,37 @@
+### 1. Get all students
+GET http://127.0.0.1:8000/api/students
+Accept: application/json
+
+### 2. Create a student
+POST http://127.0.0.1:8000/api/students
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Aarav Sharma",
+  "email": "aarav.api@example.com",
+  "phone": "9812345678",
+  "address": "Biratnagar",
+  "date_of_birth": "2004-05-15"
+}
+
+### 3. Get single student (replace 1 with a real ID)
+GET http://127.0.0.1:8000/api/students/1
+Accept: application/json
+
+### 4. Update student (replace 1 with an actual ID)
+PUT http://127.0.0.1:8000/api/students/1
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Aarav Updated",
+  "email": "aarav.api@example.com",
+  "phone": "9812345678",
+  "address": "Itahari",
+  "date_of_birth": "2004-05-15"
+}
+
+### 5. Delete student (replace 1 with an actual ID)
+DELETE http://127.0.0.1:8000/api/students/1
+Accept: application/json
