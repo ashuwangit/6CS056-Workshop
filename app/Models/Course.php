@@ -15,6 +15,7 @@ class Course extends Model
         'description',
         'duration',
         'fee',
+        'difficulty',
         'user_id',
     ];
 

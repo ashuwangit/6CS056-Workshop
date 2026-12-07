@@ -5,69 +5,73 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 class CourseController extends Controller
 {
-    public function index(Request $request): View
+    public function index()
     {
-        $courses = $request->user()->role === 'admin'
+        $user = Auth::user();
+
+        $courses = ($user->role ?? null) === 'admin'
             ? Course::latest()->get()
-            : $request->user()->courses()->latest()->get();
+            : Course::where('user_id', $user->id)->latest()->get();
 
         return view('course.list', compact('courses'));
     }
 
-    public function create(): View
+    public function create()
     {
         return view('course.create');
     }
 
-    public function store(StoreCourseRequest $request): RedirectResponse
+    public function store(StoreCourseRequest $request)
     {
-        $validated = $request->validated();
-        unset($validated['user_id']);
+        $data = $request->validated();
+        $data['user_id'] = Auth::id();
+        $data['difficulty'] = $data['difficulty'] ?? 'Easy';
 
-        $request->user()->courses()->create($validated);
+        Course::create($data);
 
-        return redirect()->route('courses.index');
+        return redirect()
+            ->route('courses.index')
+            ->with('success', 'Course created successfully.');
     }
 
-    public function show(Course $course): View
+    public function show(Course $course)
     {
         Gate::authorize('manage-course', $course);
 
         return view('course.detail', compact('course'));
     }
 
-    public function edit(Course $course): View
+    public function edit(Course $course)
     {
         Gate::authorize('manage-course', $course);
 
         return view('course.edit', compact('course'));
     }
 
-    public function update(UpdateCourseRequest $request, Course $course): RedirectResponse
+    public function update(UpdateCourseRequest $request, Course $course)
     {
         Gate::authorize('manage-course', $course);
 
-        $validated = $request->validated();
-        unset($validated['user_id']);
+        $course->update($request->validated());
 
-        $course->update($validated);
-
-        return redirect()->route('courses.index');
+        return redirect()
+            ->route('courses.index')
+            ->with('success', 'Course updated successfully.');
     }
 
-    public function destroy(Course $course): RedirectResponse
+    public function destroy(Course $course)
     {
         Gate::authorize('manage-course', $course);
 
         $course->delete();
 
-        return redirect()->route('courses.index');
+        return redirect()
+            ->route('courses.index')
+            ->with('success', 'Course deleted successfully.');
     }
 }
